@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: wealth-management-platform-poc
+    runtime: docker
+    dockerfilePath: ./backend/backend-monolith/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: JWT_SECRET
+        generateValue: true
+
+  - type: web
+    name: wealth-management-frontend
+    runtime: static
+    rootDir: ./frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://wealth-management-platform-poc.onrender.com

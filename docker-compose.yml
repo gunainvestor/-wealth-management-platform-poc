@@ -1,0 +1,127 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: wealth-postgres
+    environment:
+      POSTGRES_USER: wealth_user
+      POSTGRES_PASSWORD: wealth_password
+      POSTGRES_DB: wealth_management
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wealth_user -d wealth_management"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api-gateway:
+    build:
+      context: ./backend/api-gateway
+      dockerfile: Dockerfile
+    container_name: wealth-api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SERVER_PORT: 8080
+      JWT_SECRET: "your-secret-key-change-in-production-minimum-256-bits"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - wealth-network
+
+  client-service:
+    build:
+      context: ./backend/client-service
+      dockerfile: Dockerfile
+    container_name: wealth-client-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SERVER_PORT: 8081
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/wealth_management
+      SPRING_DATASOURCE_USERNAME: wealth_user
+      SPRING_DATASOURCE_PASSWORD: wealth_password
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.PostgreSQLDialect
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - wealth-network
+
+  portfolio-service:
+    build:
+      context: ./backend/portfolio-service
+      dockerfile: Dockerfile
+    container_name: wealth-portfolio-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SERVER_PORT: 8082
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/wealth_management
+      SPRING_DATASOURCE_USERNAME: wealth_user
+      SPRING_DATASOURCE_PASSWORD: wealth_password
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.PostgreSQLDialect
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - wealth-network
+
+  advisor-service:
+    build:
+      context: ./backend/advisor-service
+      dockerfile: Dockerfile
+    container_name: wealth-advisor-service
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SERVER_PORT: 8083
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/wealth_management
+      SPRING_DATASOURCE_USERNAME: wealth_user
+      SPRING_DATASOURCE_PASSWORD: wealth_password
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.PostgreSQLDialect
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - wealth-network
+
+  analytics-service:
+    build:
+      context: ./backend/analytics-service
+      dockerfile: Dockerfile
+    container_name: wealth-analytics-service
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SERVER_PORT: 8084
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/wealth_management
+      SPRING_DATASOURCE_USERNAME: wealth_user
+      SPRING_DATASOURCE_PASSWORD: wealth_password
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.PostgreSQLDialect
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - wealth-network
+
+volumes:
+  postgres_data:
+
+networks:
+  wealth-network:
+    driver: bridge

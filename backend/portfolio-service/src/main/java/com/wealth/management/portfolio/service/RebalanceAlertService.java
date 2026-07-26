@@ -62,9 +62,9 @@ public class RebalanceAlertService {
                     RebalanceAlert alert = new RebalanceAlert();
                     alert.setPortfolioId(portfolioId);
                     alert.setAssetClass(assetClass);
-                    alert.setTargetAllocationPct(allocation.getTargetAllocation().getOrDefault(assetClass, 0.0));
-                    alert.setCurrentAllocationPct(allocation.getCurrentAllocation().getOrDefault(assetClass, 0.0));
-                    alert.setDriftPct(driftPct);
+                    alert.setTargetAllocationPct(BigDecimal.valueOf(allocation.getTargetAllocation().getOrDefault(assetClass, 0.0)));
+                    alert.setCurrentAllocationPct(BigDecimal.valueOf(allocation.getCurrentAllocation().getOrDefault(assetClass, 0.0)));
+                    alert.setDriftPct(BigDecimal.valueOf(driftPct));
                     alert.setSeverity(severity);
                     alert.setStatus("ACTIVE");
                     alert.setLastCheckedAt(LocalDateTime.now());

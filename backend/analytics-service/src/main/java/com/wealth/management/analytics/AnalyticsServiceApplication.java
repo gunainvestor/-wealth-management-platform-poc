@@ -2,6 +2,7 @@ package com.wealth.management.analytics;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.ComponentScan;
 
@@ -10,6 +11,7 @@ import org.springframework.context.annotation.ComponentScan;
  * Aggregates data from other microservices for reporting and dashboards.
  */
 @SpringBootApplication
+@EnableCaching
 @EnableFeignClients
 @ComponentScan(basePackages = {
         "com.wealth.management.analytics",

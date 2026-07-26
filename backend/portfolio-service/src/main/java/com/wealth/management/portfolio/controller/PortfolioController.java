@@ -4,6 +4,7 @@ import com.wealth.management.common.dto.ApiResponse;
 import com.wealth.management.portfolio.dto.AllocationDTO;
 import com.wealth.management.portfolio.dto.PortfolioDTO;
 import com.wealth.management.portfolio.dto.PortfolioPerformanceDTO;
+import com.wealth.management.portfolio.dto.RebalanceAlertDTO;
 import com.wealth.management.portfolio.service.PortfolioService;
 import com.wealth.management.portfolio.service.RebalanceAlertService;
 import org.springframework.http.ResponseEntity;
@@ -78,7 +79,7 @@ public class PortfolioController {
     }
 
     @GetMapping("/{id}/rebalance-alerts")
-    public ResponseEntity<ApiResponse<ApiResponse.PageResponse>> getRebalanceAlerts(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<List<RebalanceAlertDTO>>> getRebalanceAlerts(@PathVariable Long id) {
         var alerts = rebalanceAlertService.getActiveAlerts(id);
         return ResponseEntity.ok(ApiResponse.success(alerts, "Rebalance alerts retrieved"));
     }

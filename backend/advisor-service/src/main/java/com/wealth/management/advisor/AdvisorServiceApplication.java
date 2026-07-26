@@ -2,6 +2,7 @@ package com.wealth.management.advisor;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.ComponentScan;
 
 /**
@@ -9,6 +10,7 @@ import org.springframework.context.annotation.ComponentScan;
  * Manages financial advisors and their client relationships.
  */
 @SpringBootApplication
+@EnableCaching
 @ComponentScan(basePackages = {
         "com.wealth.management.advisor",
         "com.wealth.management.common"

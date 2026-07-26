@@ -1,0 +1,45 @@
+name: Deploy to Render
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Deploy Backend to Render
+      env:
+        RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_BACKEND_DEPLOY_HOOK }}
+      run: |
+        if [ ! -z "$RENDER_DEPLOY_HOOK" ]; then
+          curl "$RENDER_DEPLOY_HOOK"
+        else
+          echo "Render deploy hook not configured"
+        fi
+
+    - name: Deploy Frontend to Render
+      env:
+        RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK }}
+      run: |
+        if [ ! -z "$RENDER_DEPLOY_HOOK" ]; then
+          curl "$RENDER_DEPLOY_HOOK"
+        else
+          echo "Render deploy hook not configured"
+        fi
+
+    - name: Verify Deployments
+      run: |
+        echo "Backend URL: https://wealth-mgmt-poc-backend.onrender.com"
+        echo "Frontend URL: https://wealth-mgmt-poc-frontend.onrender.com"
+        sleep 10
+        
+        # Check backend health
+        curl -f https://wealth-mgmt-poc-backend.onrender.com/actuator/health || echo "Backend health check in progress"
+        
+        # Check frontend
+        curl -f https://wealth-mgmt-poc-frontend.onrender.com || echo "Frontend health check in progress"

@@ -21,4 +21,3 @@ public class PortfolioServiceApplication {
         SpringApplication.run(PortfolioServiceApplication.class, args);
     }
 }
-}
